@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>字由｜釋放文字，拼出自由（嘉義舊監獄連動）</title>
+  <style>
+    :root {
+      --bg-dark: #110f0d;
+      --bg-cell: #191512;
+      --panel-dark: #201a15;
+      --wood-dark: #33261c;
+      --wood-tile: #e9dcc4;
+      --wood-tile-border: #b89f78;
+      --wood-custom: #2e4a3e;
+      --wood-custom-border: #6ba38b;
+      --brass: #c8963e;
+      --brass-dim: #8f6825;
+      --accent-red: #9e2a2b;
+      --ink-blue: #1b2d42;
+      --text-gold: #e6c690;
+      --text-light: #efe9de;
+      --text-muted: #9a8977;
+      --paper: #f5efe2;
+      --theme-color: #9e2a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(42, 31, 22, 0.75) 0%, rgba(10, 8, 6, 0.96) 100%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 2px, transparent 2px, transparent 5px);
+      color: var(--text-light);
+      font-family: "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      background: linear-gradient(180deg, #241c15 0%, #16110d 100%);
+      border-bottom: 2px solid var(--brass-dim);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .prison-badge {
+      background: var(--ink-blue);
+      border: 1px solid var(--brass);
+      color: #fff;
+      padding: 4px 9px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .title-group h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-gold);
+      letter-spacing: 3px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .title-group p {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: rgba(42, 32, 24, 0.7);
+      border: 1px solid var(--brass-dim);
+      color: var(--text-gold);
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-ghost:hover {
+      background: var(--brass-dim);
+      color: #fff;
+    }
+
+    /* 主容器與畫面切換 */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用按鈕 */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brass) 0%, var(--brass-dim) 100%);
+      border: 1px solid #ffe2ab;
+      color: #14100c;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(200, 150, 62, 0.3);
+      transition: all 0.2s;
+      letter-spacing: 2px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(200, 150, 62, 0.45);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #a82e2e 0%, #731b1b 100%);
+      border: 1px solid #f09c9c;
+      color: #fff;
+    }
+
+    /* ================= 首頁 ================= */
+    .home-gate {
+      position: relative;
+      background: linear-gradient(180deg, #1b1612 0%, #120e0b 100%);
+      border: 2px solid var(--wood-dark);
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      margin-top: 10px;
+    }
+
+    .home-bars {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 54px,
+        rgba(8, 6, 5, 0.78) 54px,
+        rgba(28, 22, 18, 0.85) 62px,
+        rgba(8, 6, 5, 0.78) 68px
+      );
+      pointer-events: none;
+    }
+
+    .home-sunlight {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(226, 192, 141, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .home-content {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .home-plaque {
+      display: inline-block;
+      background: var(--ink-blue);
+      border: 2px solid #d9e2ec;
+      color: #fff;
+      padding: 5px 16px;
+      font-size: 13px;
+      letter-spacing: 4px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .home-title {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--text-gold);
+      letter-spacing: 14px;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+      padding-left: 14px;
+    }
+
+    .home-slogan {
+      font-size: 18px;
+      color: #d8cbb8;
+      letter-spacing: 5px;
+      margin-bottom: 14px;
+    }
+
+    .home-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .home-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .home-sub-menu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* ================= 玩家設定畫面 ================= */
+    .setup-card {
+      background: var(--panel-dark);
+      border: 2px solid var(--wood-dark);
+      border-radius: 10px;
+      padding: 28px;
+      max-width: 540px;
+      width: 100%;
+      margin: 12px auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .section-heading {
+      font-size: 20px;
+      color: var(--text-gold);
+      letter-spacing: 3px;
+      border-bottom: 1px solid var(--wood-dark);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .count-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .count-btn {
+      background: #171310;
+      border: 1px solid var(--wood-dark);
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .count-btn.active {
+      background: rgba(200, 150, 62, 0.18);
+      border-color: var(--brass);
+      color: var(--text-gold);
+    }
+
+    .player-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #16120f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid #2e241c;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .player-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #45372b;
+      color: var(--text-light);
+      font-size: 14px;
+      padding: 4px 6px;
+      font-family: inherit;
+    }
+
+    .player-row input:focus {
+      outline: none;
+      border-bottom-color: var(--brass);
+    }
+
+    .rules-summary {
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 3px solid var(--brass);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #c2b4a3;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    /* ================= 角色罪名抽卡舞台（整合圖像卡） ================= */
+    .draw-stage {
+      display: flex;
+      gap: 36px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .card-container {
+      width: 350px;
+      height: 540px;
+      perspective: 1500px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card-container.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #211913 0%, #100c09 100%);
+      border: 3px solid var(--brass);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .card-back-pattern {
+      width: 86%;
+      height: 86%;
+      border: 1px dashed var(--brass-dim);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(200, 150, 62, 0.1) 0%, transparent 72%);
+    }
+
+    .card-back-pattern::before {
+      content: '嘉義舊監獄 · 囚徒檔案';
+      font-size: 12px;
+      color: var(--brass);
+      letter-spacing: 4px;
+      margin-bottom: 18px;
+    }
+
+    .card-back-emblem {
+      width: 112px;
+      height: 112px;
+      border: 2px solid var(--brass);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 16px rgba(200, 150, 62, 0.25);
+    }
+
+    .card-back-emblem::after {
+      content: '囚';
+      font-size: 42px;
+      color: var(--brass);
+      font-family: serif;
+    }
+
+    .card-back-text {
+      color: var(--text-gold);
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 5px;
+    }
+
+    .card-back-sub {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    .card-front {
+      background: var(--paper);
+      border: 6px solid #2b2017;
+      color: #261e18;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #3d3024;
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+    }
+
+    .card-id-name {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .card-id {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--accent-red);
+      background: rgba(158, 42, 43, 0.12);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    .card-name {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .card-room-tag {
+      background: var(--ink-blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+    }
+
+    .card-image-box {
+      width: 100%;
+      height: 195px;
+      border: 2px solid #3d3024;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1a1512;
+      position: relative;
+    }
+
+    .card-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .crime-banner {
+      background: #33271d;
+      color: var(--text-gold);
+      padding: 6px 10px;
+      margin: 9px 0;
+      border-radius: 2px;
+      font-weight: bold;
+      font-size: 14.5px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .card-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .detail-label {
+      font-weight: bold;
+      color: #614a38;
+      font-size: 11px;
+      letter-spacing: 1px;
+      border-left: 2px solid var(--accent-red);
+      padding-left: 6px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      color: #261e18;
+      font-size: 12px;
+    }
+
+    .scenario-box {
+      background: rgba(42, 32, 24, 0.06);
+      border: 1px dashed rgba(61, 48, 36, 0.35);
+      padding: 7px 8px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    .scenario-box .detail-value {
+      font-style: italic;
+      color: #4a3728;
+    }
+
+    .draw-side-panel {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: var(--panel-dark);
+      border: 2px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      color: var(--text-gold);
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--wood-dark);
+      padding-bottom: 6px;
+    }
+
+    /* ================= 主要遊戲創作畫面 ================= */
+    .game-status-bar {
+      background: var(--panel-dark);
+      border: 1px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cell-info-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cell-theme-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    .crime-title-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-gold);
+      letter-spacing: 1px;
+    }
+
+    .mp-turn-banner {
+      background: rgba(200, 150, 62, 0.12);
+      border: 1px solid var(--brass-dim);
+      border-radius: 6px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .mp-players-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mp-pill {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      border: 1px solid #44362a;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mp-pill.current {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--brass);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* 牢房與鐵欄杆視覺進度區 */
+    .prison-progress-box {
+      position: relative;
+      background: #14110e;
+      border: 2px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .cell-light-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 224, 158, 0.45) 0%, rgba(200, 150, 62, 0.12) 60%, transparent 100%);
+      opacity: 0.1;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    .bars-visual-track {
+      position: relative;
+      height: 54px;
+      background: linear-gradient(180deg, #0d0a08 0%, #1c1612 100%);
+      border: 2px solid #3a2d22;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-around;
+      align-items: stretch;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .iron-bar {
+      width: 10px;
+      background: linear-gradient(90deg, #2b2623 0%, #635850 45%, #1f1b18 100%);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.8);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .iron-bar.broken {
+      transform: translateY(-100%) rotate(14deg);
+      opacity: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-gold);
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: #2b221a;
+      border-radius: 3px;
+      margin: 0 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brass-dim), var(--text-gold));
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* 正式詩作紙張區 */
+    .poem-paper-box {
+      background: var(--paper);
+      color: #241c15;
+      border: 4px solid #382b20;
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      min-height: 110px;
+      box-shadow: inset 0 0 20px rgba(139, 111, 78, 0.2);
+    }
+
+    .poem-paper-header {
+      font-size: 12px;
+      color: #78624d;
+      border-bottom: 1px dashed #bfa98e;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .submitted-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .poem-line-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      line-height: 1.6;
+      border-bottom: 1px solid rgba(139, 111, 78, 0.15);
+      padding-bottom: 4px;
+    }
+
+    .line-author-tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      color: #fff;
+      white-space: nowrap;
+      font-weight: normal;
+    }
+
+    .empty-poem-hint {
+      color: #96816b;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* 目前詩句編輯區 */
+    .composer-box {
+      background: var(--panel-dark);
+      border: 2px solid var(--brass-dim);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .composer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-gold);
+      margin-bottom: 10px;
+    }
+
+    .composer-slots {
+      min-height: 56px;
+      background: #14100d;
+      border: 1px dashed #4a3b2e;
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .composed-token {
+      background: var(--wood-tile);
+      color: #1f1812;
+      border: 1px solid var(--wood-tile-border);
+      border-bottom: 3px solid #9c8259;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s;
+    }
+
+    .composed-token.custom-token {
+      background: var(--wood-custom);
+      color: #e6f4ee;
+      border-color: var(--wood-custom-border);
+      border-bottom-color: #1d3028;
+    }
+
+    .composed-token.basic-token {
+      background: #332c26;
+      color: #e6d8c3;
+      border-color: #5c4e42;
+      border-bottom-color: #1f1a16;
+    }
+
+    .composed-token.selected-order {
+      outline: 2px solid var(--brass);
+      transform: translateY(-2px);
+    }
+
+    .token-reorder-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: rgba(200, 150, 62, 0.1);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .composer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-group-left,
+    .action-group-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background: #2b221a;
+      border: 1px solid #4d3d2f;
+      color: #e0d3c1;
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-tool:hover:not(:disabled) {
+      border-color: var(--brass);
+      color: var(--text-gold);
+    }
+
+    .btn-tool:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-tool.active-mode {
+      background: var(--accent-red);
+      border-color: #f2a2a2;
+      color: #fff;
+    }
+
+    /* 隨機木製手牌區 */
+    .hand-section {
+      background: var(--panel-dark);
+      border: 1px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-gold);
+      margin-bottom: 10px;
+    }
+
+    .swap-banner {
+      background: rgba(158, 42, 43, 0.22);
+      border: 1px solid var(--accent-red);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .tiles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wood-tile {
+      background: linear-gradient(180deg, #efe4cf 0%, #decba8 100%);
+      color: #211912;
+      border: 1px solid #b59a72;
+      border-bottom: 3px solid #8c724c;
+      border-radius: 5px;
+      padding: 8px 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      animation: tilePop 0.25s ease;
+    }
+
+    @keyframes tilePop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .wood-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(200, 150, 62, 0.35);
+    }
+
+    .wood-tile:active {
+      transform: translateY(1px);
+    }
+
+    .wood-tile.custom-tile {
+      background: linear-gradient(180deg, #37594b 0%, #263f35 100%);
+      color: #eaf7f1;
+      border-color: #6ea890;
+      border-bottom-color: #192b24;
+    }
+
+    .wood-tile.swap-selected {
+      background: linear-gradient(180deg, #b83737 0%, #822020 100%);
+      color: #fff;
+      border-color: #ffb3b3;
+      border-bottom-color: #4f1111;
+      transform: translateY(-3px);
+    }
+
+    /* 基本文字與標點折疊區 */
+    .basic-words-section {
+      background: #181410;
+      border: 1px solid var(--wood-dark);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .basic-toggle-btn {
+      width: 100%;
+      background: #211b16;
+      border: none;
+      color: var(--text-gold);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+    }
+
+    .basic-drawer-content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .basic-drawer-content.collapsed {
+      display: none;
+    }
+
+    .basic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .basic-chip {
+      background: #29221c;
+      border: 1px solid #45392f;
+      color: #dfd3c3;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .basic-chip:hover {
+      background: #3b3128;
+      border-color: var(--brass);
+      color: #fff;
+    }
+
+    .punct-chip {
+      background: #1f2933;
+      border-color: #3e5266;
+      color: #d9e2ec;
+      font-weight: bold;
+    }
+
+    /* ================= 多人交接畫面 ================= */
+    .handoff-card {
+      background: var(--panel-dark);
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      padding: 40px 24px;
+      max-width: 480px;
+      width: 100%;
+      margin: 24px auto;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8);
+    }
+
+    .handoff-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      margin: 14px 0;
+    }
+
+    /* ================= 越獄成功畫面 ================= */
+    .escape-banner {
+      background: linear-gradient(180deg, #3b2e1e 0%, #241b13 100%);
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(230, 198, 144, 0.22);
+      margin-bottom: 20px;
+    }
+
+    .escape-title {
+      font-size: 34px;
+      color: #ffe8b8;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 12px rgba(230, 198, 144, 0.5);
+    }
+
+    .escape-quote {
+      font-size: 16px;
+      color: #f0dfc4;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .escape-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .escape-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .literary-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #d6c8b6;
+    }
+
+    .original-poem-scroll {
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid var(--brass);
+      padding: 12px 14px;
+      margin-top: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-line;
+      font-size: 13px;
+      color: #e8dcc8;
+    }
+
+    /* ================= 數位收藏詩卡生成區 ================= */
+    .card-gen-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .card-gen-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-preview-wrap {
+      background: #14100d;
+      border: 2px solid var(--wood-dark);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #poetry-canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+    }
+
+    .title-input-field {
+      width: 100%;
+      background: #14100d;
+      border: 1px solid var(--brass-dim);
+      color: var(--text-light);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 14px;
+    }
+
+    /* ================= 我的詩卡收藏 & 圖鑑 ================= */
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .saved-card-item {
+      background: var(--panel-dark);
+      border: 1px solid var(--wood-dark);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .unlock-badges {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .unlock-badges {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .unlock-pill {
+      background: #171310;
+      border: 1px solid #33271e;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .unlock-pill.unlocked {
+      border-color: var(--brass);
+      background: rgba(200, 150, 62, 0.14);
+      color: var(--text-gold);
+      font-weight: bold;
+    }
+
+    /* 彈窗 Modal 與提示 Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--panel-dark);
+      border: 2px solid var(--brass);
+      border-radius: 10px;
+      padding: 22px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2b2118;
+      border: 1px solid var(--brass);
+      color: #ffe8bd;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 200;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-area" id="brand-home-btn">
+      <div class="prison-badge">嘉義舊監獄連動</div>
+      <div class="title-group">
+        <h1>字由</h1>
+        <p>釋放文字，拼出自由</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btn-sound">🔊 音效：開</button>
+      <button class="btn-ghost" id="btn-motion">✨ 動畫：開</button>
+      <button class="btn-ghost" id="btn-help">📖 遊戲說明</button>
+      <button class="btn-ghost hidden" id="btn-nav-home">🏠 返回首頁</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 遊戲首頁 -->
+    <section id="view-home" class="view-section active">
+      <div class="home-gate">
+        <div class="home-bars"></div>
+        <div class="home-sunlight"></div>
+        <div class="home-content">
+          <div class="home-plaque">嘉義舊監獄 · 現代詩合作逃脫</div>
+          <h2 class="home-title">字由</h2>
+          <p class="home-slogan">釋放文字，拼出自由。</p>
+          <p class="home-desc">
+            你被困在象徵情感束縛的牢房中。<br>
+            抽取你的囚徒罪名檔案，用有限的木製文字牌拼湊現代詩；<br>
+            每完成一句詩，便能破壞一道鐵欄杆，讓陽光穿透生鏽的窗框。
+          </p>
+          <div class="home-menu">
+            <button class="btn-primary" id="start-solo-btn">⛓️ 單人模式 —— 獨自越獄</button>
+            <button class="btn-primary" id="start-multi-btn">🤝 多人模式 —— 共犯越獄</button>
+            <div class="home-sub-menu">
+              <button class="btn-ghost" id="open-archive-btn">🗂️ 囚徒圖鑑</button>
+              <button class="btn-ghost" id="open-collection-btn">📜 詩卡收藏</button>
+              <button class="btn-ghost" id="open-help-home-btn">📖 遊戲說明</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 玩家設定畫面 -->
+    <section id="view-setup" class="view-section">
+      <div class="setup-card">
+        <div class="section-heading">
+          <span id="setup-title">單人模式設定</span>
+          <button class="btn-ghost" id="setup-back-btn">← 返回</button>
+        </div>
+
+        <div id="multi-count-area" class="hidden">
+          <label style="display:block; font-size:13px; color:var(--text-gold); margin-bottom:8px;">選擇共犯人數（同機輪流操作）</label>
+          <div class="count-selector">
+            <button class="count-btn active" data-count="2">2 人（共4句）</button>
+            <button class="count-btn" data-count="3">3 人（共6句）</button>
+            <button class="count-btn" data-count="4">4 人（共8句）</button>
+          </div>
+        </div>
+
+        <div class="player-inputs" id="player-inputs-list"></div>
+
+        <div class="rules-summary" id="setup-rules-text"></div>
+
+        <button class="btn-primary" id="confirm-setup-btn" style="width:100%;">前往抽取囚徒罪名卡 →</button>
+      </div>
+    </section>
+
+    <!-- 3. 角色圖像抽卡階段 -->
+    <section id="view-draw" class="view-section">
+      <div class="draw-stage">
+        <div class="card-container" id="draw-card-wrapper">
+          <div class="card-inner">
+            <div class="card-face card-back">
+              <div class="card-back-pattern">
+                <div class="card-back-emblem"></div>
+                <div class="card-back-text">字裡行間的囚徒</div>
+                <div class="card-back-sub">點擊右側按鈕開啟鐵門抽牌</div>
+              </div>
+            </div>
+            <div class="card-face card-front">
+              <div class="card-header">
+                <div class="card-id-name">
+                  <span class="card-id" id="draw-id">01</span>
+                  <span class="card-name" id="draw-name">林予安</span>
+                </div>
+                <span class="card-room-tag" id="draw-room">考核房</span>
+              </div>
+              <div class="card-image-box">
+                <img id="draw-image" src="01.jpg" alt="角色插畫">
+              </div>
+              <div class="crime-banner" id="draw-crime">太愛一個人的罪</div>
+              <div class="card-details">
+                <div>
+                  <span class="detail-label">入獄年份</span>
+                  <span class="detail-value" id="draw-year">2021年</span>
+                </div>
+                <div>
+                  <span class="detail-label">判刑原因</span>
+                  <span class="detail-value" id="draw-reason">明知對方不會回頭，仍然一次又一次地等待、原諒，甚至忘記如何愛自己。</span>
+                </div>
+                <div class="scenario-box">
+                  <span class="detail-label">靈魂情境</span>
+                  <span class="detail-value" id="draw-scenario">如果有一天，你終於不再等那個人了，你會覺得自己自由了，還是失去了一部分自己？</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-side-panel">
+          <div class="panel-box">
+            <div class="panel-title">監獄檔案室 · 罪名配發</div>
+            <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6; margin-bottom:14px;">
+              系統將從 10 位情感囚徒中隨機抽取本局的牢房情境，並依據該角色的情感意象配發 60% 主題詞彙木牌。
+            </p>
+            <button class="btn-primary" id="btn-roll-character" style="width:100%; margin-bottom:10px;">
+              🚪 開啟鐵門・抽取檔案
+            </button>
+            <button class="btn-primary btn-danger hidden" id="btn-enter-cell" style="width:100%;">
+              ⛓️ 進入牢房・開始拼詩越獄
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 主要遊戲創作畫面 -->
+    <section id="view-game" class="view-section">
+      <!-- 頂部角色與牢房資訊 -->
+      <div class="game-status-bar">
+        <div class="cell-info-group">
+          <span class="cell-theme-badge" id="game-room-badge">01｜林予安 · 考核房</span>
+          <span class="crime-title-text" id="game-crime-title">太愛一個人的罪</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" id="btn-peek-card">🃏 查看角色情境卡</button>
+        </div>
+      </div>
+
+      <!-- 多人模式回合狀態列 -->
+      <div id="mp-turn-banner" class="mp-turn-banner hidden">
+        <div>
+          <span id="mp-round-label" style="color:var(--text-gold); font-weight:bold;">第 1 / 2 輪</span>
+          <span style="margin:0 8px; color:#5c4c3e;">|</span>
+          <span>目前執筆：<strong id="mp-current-author">玩家A</strong></span>
+        </div>
+        <div class="mp-players-list" id="mp-players-pills"></div>
+      </div>
+
+      <!-- 牢房鐵欄杆與進度視覺 -->
+      <div class="prison-progress-box">
+        <div class="cell-light-overlay" id="cell-light-overlay"></div>
+        <div class="bars-visual-track" id="bars-visual-track"></div>
+        <div class="progress-meta">
+          <span>越獄進度</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+          <span id="progress-text">0 / 4 道欄杆</span>
+        </div>
+      </div>
+
+      <!-- 正式詩作紙張區 -->
+      <div class="poem-paper-box">
+        <div class="poem-paper-header">
+          <span>📜 牢牆詩稿（已提交詩句不可修改）</span>
+          <span id="poem-theme-hint">情境主題</span>
+        </div>
+        <div class="submitted-lines" id="submitted-lines-list">
+          <div class="empty-poem-hint">尚未寫下詩句。請從下方點選木製文字牌組合你的第一句詩……</div>
+        </div>
+      </div>
+
+      <!-- 目前詩句編輯區 -->
+      <div class="composer-box">
+        <div class="composer-header">
+          <span>✍️ 目前詩句編輯區（點擊文字可選取排序或移除）</span>
+          <span id="composer-rule-hint" style="color:var(--text-muted);">每句至少需使用 1 個隨機手牌</span>
+        </div>
+
+        <div class="composer-slots" id="composer-slots">
+          <span style="color:#6e5d4f; font-size:13px;">點擊下方木牌或基本文字加入詩句……</span>
+        </div>
+
+        <!-- 手機與電腦通用的排序/移除微調列 -->
+        <div id="token-reorder-bar" class="token-reorder-bar hidden">
+          <span>已選取：<strong id="selected-token-label" style="color:var(--text-gold);"></strong></span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-tool" id="btn-move-left">← 左移</button>
+            <button class="btn-tool" id="btn-move-right">右移 →</button>
+            <button class="btn-tool btn-danger" id="btn-remove-selected">移除此字</button>
+          </div>
+        </div>
+
+        <div class="composer-actions">
+          <div class="action-group-left">
+            <button class="btn-tool" id="btn-undo" disabled>↩ 撤銷</button>
+            <button class="btn-tool" id="btn-clear-line" disabled>🗑️ 清空本句</button>
+            <button class="btn-tool" id="btn-pardon">✨ 文字特赦 (5)</button>
+            <button class="btn-tool" id="btn-swap-mode">🔀 偷天換字 (3)</button>
+          </div>
+          <div class="action-group-right">
+            <button class="btn-primary" id="btn-submit-line" style="padding:9px 18px; font-size:14px;">🔨 完成本句</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 偷天換字操作提示列 -->
+      <div id="swap-banner" class="swap-banner hidden">
+        <span>🔀 <strong>偷天換字模式</strong>：請點選 1～5 張想替換的隨機木牌（已選 <strong id="swap-selected-count">0</strong>/5）</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="btn-confirm-swap" style="padding:6px 14px; font-size:13px;" disabled>確認交換</button>
+          <button class="btn-ghost" id="btn-cancel-swap">取消</button>
+        </div>
+      </div>
+
+      <!-- 隨機文字手牌區 -->
+      <div class="hand-section">
+        <div class="hand-header">
+          <span>🪵 隨機文字手牌（剩餘 <strong id="hand-count">30</strong> 張）</span>
+          <span style="font-size:11px; color:var(--text-muted);">60% 角色情感意象詞 · 40% 一般詞庫</span>
+        </div>
+        <div class="tiles-grid" id="hand-tiles-grid"></div>
+      </div>
+
+      <!-- 基本文字與標點折疊區 -->
+      <div class="basic-words-section">
+        <button class="basic-toggle-btn" id="basic-toggle-btn">
+          <span>🔤 基本文字與標點符號（不限次數使用）</span>
+          <span id="basic-toggle-arrow">▲ 收合</span>
+        </button>
+        <div class="basic-drawer-content" id="basic-drawer-content">
+          <div class="basic-grid" id="basic-words-grid"></div>
+          <div class="basic-grid" id="punct-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 多人裝置交接畫面 -->
+    <section id="view-handoff" class="view-section">
+      <div class="handoff-card">
+        <div style="font-size:13px; color:var(--text-gold); letter-spacing:3px;" id="handoff-round-info">第 1 輪 · 共犯接力</div>
+        <h2 style="font-size:24px; margin-top:10px; letter-spacing:2px;">請將裝置交給下一位玩家</h2>
+        <div class="handoff-badge" id="handoff-next-player">玩家B</div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;" id="handoff-progress-info">共同逃脫進度：1 / 4 道欄杆</p>
+        <p style="font-size:12px; color:#8c7a68; line-height:1.6; margin-bottom:24px;">
+          為保持創作驚喜，交接畫面已隱藏上一位玩家的剩餘手牌。<br>
+          確認接手裝置後，請點擊下方按鈕發放你的 15 張專屬木牌。
+        </p>
+        <button class="btn-primary" id="btn-handoff-ready" style="width:100%;">我準備好了，開啟我的回合</button>
+      </div>
+    </section>
+
+    <!-- 6. 越獄成功畫面 -->
+    <section id="view-escape" class="view-section">
+      <div class="escape-banner">
+        <div style="font-size:40px; margin-bottom:8px;">☀️🚪</div>
+        <h2 class="escape-title" id="escape-main-title">成功越獄</h2>
+        <p class="escape-quote" id="escape-quote-text">你釋放的不只是文字，也是曾經被困住的自己。</p>
+        <button class="btn-primary" id="btn-go-card-gen">🎨 生成專屬數位收藏詩卡 →</button>
+      </div>
+
+      <div class="escape-grid">
+        <div class="poem-paper-box" style="margin-bottom:0;">
+          <div class="poem-paper-header">
+            <span>✨ 本局完整越獄詩作</span>
+            <span id="escape-card-tag">01｜林予安</span>
+          </div>
+          <div class="submitted-lines" id="escape-poem-display"></div>
+        </div>
+
+        <div class="literary-box">
+          <div style="color:var(--text-gold); font-weight:bold; font-size:15px; margin-bottom:8px;">
+            📚 文學靈感來源與牢房對應典籍
+          </div>
+          <div id="escape-cell-poem-meta" style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed #4a3b2e;"></div>
+          <div>
+            <strong style="color:var(--text-gold);">核心靈感原詩：〈陽光〉（作者：待補充）</strong>
+            <div class="original-poem-scroll">陽光
+
+背對著陽光的時候
+記憶的出海口
+就流成一條昨日的河
+
+潸潸渺渺
+迷迷濛濛
+
+只說昨日種種
+花瓣在今朝
+
+停留
+只是在這裡
+暫時停留
+
+暫時停留的
+時間，已經將自己
+合成為
+內心的風景
+
+陽光仍然可以
+微微穿透
+風中的寂寞
+
+雨水仍然可以滲透
+生鏽的窗框
+像遲來的貼郵
+
+你也仍然可以
+看見我
+
+在這裡
+暫時停留</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 數位收藏詩卡生成畫面 -->
+    <section id="view-card-gen" class="view-section">
+      <div class="section-heading">
+        <span>🎨 數位文創詩卡生成</span>
+        <button class="btn-ghost" id="btn-back-escape">← 返回越獄成果</button>
+      </div>
+
+      <div class="card-gen-layout">
+        <div class="canvas-preview-wrap">
+          <canvas id="poetry-canvas" width="720" height="1080"></canvas>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">詩卡排版設定</div>
+          <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px;">自訂詩歌標題（留空預設為〈無題〉）</label>
+          <input type="text" id="poem-title-input" class="title-input-field" maxlength="20" placeholder="例如：鐵窗外的微光">
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-primary" id="btn-download-png">📥 下載 PNG 詩卡圖片</button>
+            <button class="btn-ghost" id="btn-save-collection" style="padding:10px;">🔖 儲存至我的收藏</button>
+            <button class="btn-ghost" id="btn-copy-poem" style="padding:10px;">📋 複製完整詩作文字</button>
+            <hr style="border-color:#36291f; margin:6px 0;">
+            <button class="btn-ghost" id="btn-restart-game" style="padding:10px;">🔄 重新開始遊戲</button>
+            <button class="btn-ghost" id="btn-card-home" style="padding:10px;">🏠 返回首頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 囚徒檔案圖鑑 & 我的詩卡收藏 -->
+    <section id="view-collection" class="view-section">
+      <div class="section-heading">
+        <span id="collection-view-title">📜 我的詩卡收藏</span>
+        <button class="btn-ghost" id="collection-back-btn">← 返回首頁</button>
+      </div>
+
+      <div id="collection-stats-area">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:13px;">
+          <span>已收藏詩卡：<strong id="saved-total-count" style="color:var(--text-gold);">0</strong> 首</span>
+          <span style="color:var(--text-muted); font-size:12px;">⚠️ 提醒：收藏資料僅儲存在目前裝置與瀏覽器（localStorage）中。</span>
+        </div>
+        <div class="unlock-badges" id="unlock-badges-grid"></div>
+      </div>
+
+      <div class="collection-grid" id="collection-cards-grid"></div>
+    </section>
+  </main>
+
+  <!-- 彈窗 Modal（遊戲說明 / 查看角色卡 / 離開確認 / 文字特赦輸入） -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box" id="modal-content"></div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div class="toast-msg" id="toast-msg"></div>
+
+  <script>
+    // ==========================================
+    // 1. 十大囚徒角色圖像卡資料庫（結合嘉義舊監獄與八大情感主題）
+    // ==========================================
+    const CHARACTERS = [
+      {
+        id: "01",
+        name: "林予安",
+        cellCategory: "愛情房",
+        crime: "太愛一個人的罪",
+        year: "2021年",
+        reason: "明知對方不會回頭，仍然一次又一次地等待、原諒，甚至忘記如何愛自己。",
+        scenario: "如果有一天，你終於不再等那個人了，你會覺得自己自由了，還是失去了一部分自己？",
+        image: "01.jpg",
+        room: "考核房",
+        themeColor: "#8f2428",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》愛情主題牢房：以等待、花瓣與思念的羈絆為意象，探索在過度付出中重新找回自我的過程。"
+        },
+        keywords: ["愛", "思念", "花瓣", "等待", "放手", "愛人", "愛著", "心碎", "眼淚", "擁抱", "承諾", "想念", "原諒", "失去", "溫柔", "執著", "那個人", "彼此", "紅線", "錯過"]
+      },
+      {
+        id: "02",
+        name: "陳以寧",
+        cellCategory: "親情房",
+        crime: "無法滿足父母期待的罪",
+        year: "2019年",
+        reason: "無法成為父母口中理想的孩子，總是在自己的夢想與家人的期待之間感到愧疚。",
+        scenario: "如果你的人生只能選擇一次，你會選擇讓父母驕傲，還是讓自己快樂？",
+        image: "02.jpg",
+        room: "考核房",
+        themeColor: "#7c4a27",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》親情主題牢房：以母親、白髮、故鄉與家屋燈火為線索，書寫家庭期待與自我選擇之間的拉扯。"
+        },
+        keywords: ["母親", "父親", "家人", "白髮", "皺紋", "故鄉", "家", "期待", "愧疚", "牽掛", "依靠", "歸途", "歲月", "雙手", "背影", "選擇", "長大", "燈火", "沉默", "理解"]
+      },
+      {
+        id: "03",
+        name: "周以晴",
+        cellCategory: "友情房",
+        crime: "太在乎朋友的罪",
+        year: "2022年",
+        reason: "總是害怕被朋友討厭，習慣迎合別人，甚至把自己的情緒放在最後。",
+        scenario: "當你發現自己一直努力維持一段友誼，而對方從來沒有同樣在乎過你，你還會繼續嗎？",
+        image: "03.jpg",
+        room: "考核房",
+        themeColor: "#355c4d",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》友情主題牢房：聚焦於陪伴、信任、秘密與漸行漸遠的告別，反思關係中的邊界與真誠。"
+        },
+        keywords: ["朋友", "陪伴", "信任", "秘密", "告別", "重逢", "遇見", "微笑", "害怕", "靠近", "走過", "彼此", "陌生", "熟悉", "雨傘", "途中", "空椅", "足跡", "無聲", "珍惜"]
+      },
+      {
+        id: "04",
+        name: "許星野",
+        cellCategory: "夢想房",
+        crime: "不太實際的罪",
+        year: "2020年",
+        reason: "總是做著不切實際的夢，不願意向現實妥協，堅信世界上存在另一種生活。",
+        scenario: "如果所有人都告訴你夢想不可能實現，你還有勇氣繼續相信嗎？",
+        image: "04.jpg",
+        room: "易服勞役房",
+        themeColor: "#4b3f6b",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》夢想主題牢房：在現實高牆與遙遠星空之間，以紙飛機與遠方象徵不肯熄滅的理想微光。"
+        },
+        keywords: ["星空", "遠方", "理想", "勇氣", "夢想", "現實", "天空", "白雲", "出發", "抵達", "尋找", "相信", "盼望", "天涯", "船票", "旅人", "少年", "未來", "光芒", "綻放"]
+      },
+      {
+        id: "05",
+        name: "沈知夏",
+        cellCategory: "自我房",
+        crime: "不太喜歡自己的罪",
+        year: "2018年",
+        reason: "總是拿自己與別人比較，討厭自己的外貌、個性和不夠完美的地方。",
+        scenario: "如果有一天，你可以變成任何人，你還願意選擇現在的自己嗎？",
+        image: "05.jpg",
+        room: "寄押房",
+        themeColor: "#473a54",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》自我主題牢房：透過破碎鏡面與影子的凝視，練習擁抱脆弱與不完美，與真實的自己和解。"
+        },
+        keywords: ["鏡子", "影子", "脆弱", "接受", "破碎", "完整", "真實", "自己", "內心", "靈魂", "迷惘", "逃避", "面對", "自卑", "眼神", "衣裳", "角落", "房間", "擁抱", "重生"]
+      },
+      {
+        id: "06",
+        name: "江念慈",
+        cellCategory: "孤獨房",
+        crime: "渴望被理解的罪",
+        year: "2023年",
+        reason: "總是渴望有人能讀懂自己的沉默，卻又不知道如何向別人解釋內心。",
+        scenario: "如果你有機會讓全世界聽見你的心聲，但只能有一個人真正理解，你希望那個人是誰？",
+        image: "06.jpg",
+        room: "寄押房",
+        themeColor: "#243b55",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》孤獨主題牢房：在月光、深夜與無人回應的窗框旁，將無法言說的沉默轉化為被看見的詩行。"
+        },
+        keywords: ["月光", "沉默", "黑夜", "寂寞", "孤獨", "深夜", "窗框", "窗外", "理解", "渴望", "聽見", "看見", "無人", "某人", "霧", "雨水", "潮濕", "無聲", "信件", "燈火"]
+      },
+      {
+        id: "07",
+        name: "顧懷川",
+        cellCategory: "回憶房",
+        crime: "忘不了過去的罪",
+        year: "2017年",
+        reason: "始終活在回憶裡，無法原諒曾經的自己，也不願意放下已經失去的人事物。",
+        scenario: "如果你可以回到過去改變一件事，你會選擇改變當時的決定，還是保留那個曾經的自己？",
+        image: "07.jpg",
+        room: "寄押房",
+        themeColor: "#694c33",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》回憶主題牢房：呼應〈陽光〉中「記憶的出海口就流成一條昨日的河」，在舊照片與時光裡學習停留與釋懷。"
+        },
+        keywords: ["昨日", "照片", "記憶", "回憶", "時間", "過去", "曾經", "從前", "那年", "當時", "歲月", "光陰", "時鐘", "忘記", "記得", "遺忘", "懷念", "遺憾", "停留", "出海口"]
+      },
+      {
+        id: "08",
+        name: "葉自由",
+        cellCategory: "自由房",
+        crime: "想做自己的罪",
+        year: "2024年",
+        reason: "拒絕按照社會期待生活，不願意成為別人眼中應該成為的模樣。",
+        scenario: "如果做自己必須付出失去所有人的代價，你還會選擇做自己嗎？",
+        image: "08.jpg",
+        room: "仁舍",
+        themeColor: "#465934",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》自由主題牢房：以飛鳥、翅膀與斷裂的枷鎖為意象，宣告掙脫無形高牆、走往出口的勇氣。"
+        },
+        keywords: ["飛鳥", "翅膀", "羽毛", "天空", "自由", "束縛", "牢籠", "牢房", "鐵窗", "高牆", "鎖鏈", "枷鎖", "鑰匙", "門", "出口", "掙扎", "解開", "釋放", "打開", "陽光"]
+      },
+      {
+        id: "09",
+        name: "蘇晚晴",
+        cellCategory: "堅強與偽裝房",
+        crime: "太習慣逞強的罪",
+        year: "2025年",
+        reason: "從來不願意向別人求救，總是說自己沒事，把所有委屈藏在微笑背後。",
+        scenario: "如果今天有人主動問你「你真的還好嗎？」你會誠實回答，還是依然說沒事？",
+        image: "09.jpg",
+        room: "易服勞役房",
+        themeColor: "#4f4a45",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》自我防護主題牢房：在人潮與微笑背後，允許自己卸下盔甲，承認脆弱也是一種真實。"
+        },
+        keywords: ["堅強", "脆弱", "微笑", "眼淚", "藏", "街道", "路旁", "空椅", "陌生人", "無奈", "不安", "失落", "悲傷", "黃昏", "微風", "落葉", "心跳", "背對", "放下", "靜靜"]
+      },
+      {
+        id: "10",
+        name: "溫以墨",
+        cellCategory: "希望與微光房",
+        crime: "不願意放棄希望的罪",
+        year: "2026年",
+        reason: "即使經歷失望、挫折和傷害，仍然相信善良、愛與美好的事情會發生。",
+        scenario: "如果這個世界一次又一次讓你失望，你還願意保持善良嗎？",
+        image: "10.jpg",
+        room: "仁舍",
+        themeColor: "#3b4c6b",
+        poemMeta: {
+          title: "待補充",
+          author: "待補充",
+          source: "待補充",
+          intro: "對應《字由》希望主題牢房：呼應〈陽光〉中「陽光仍然可以微微穿透風中的寂寞」，在生鏽鐵窗下守護不滅的種子與微光。"
+        },
+        keywords: ["希望", "陽光", "光", "黎明", "清晨", "種子", "泥土", "花", "樹", "森林", "海洋", "河流", "浪花", "露水", "穿透", "滲透", "相信", "守護", "重生", "溫暖"]
+      }
+    ];
+
+    // ==========================================
+    // 2. 完整 300 詞彙基礎資料庫（一字不漏）
+    // ==========================================
+    const MASTER_WORDS_300 = [
+      "我", "你", "他", "她", "我們", "你們", "他們", "自己", "彼此", "某人", "誰", "有人", "無人", "那個人", "每個人",
+      "這", "那", "這些", "那些", "所有", "一切", "唯一", "任何", "某個", "誰的",
+      "的", "了", "著", "過", "在", "把", "被", "將", "讓", "與", "和", "而", "卻", "也", "就", "才", "又", "仍", "只", "是", "不", "沒有", "因為", "所以", "如果",
+      "昨日", "今日", "明日", "今朝", "曾經", "過去", "現在", "未來", "從前", "那年", "當時", "此刻", "瞬間", "永遠", "暫時", "時間", "歲月", "光陰", "日子", "清晨", "黃昏", "深夜", "黎明", "黑夜", "四季",
+      "這裡", "那裡", "遠方", "故鄉", "家", "房間", "角落", "街道", "路旁", "彼岸", "身後", "眼前", "窗外", "心中", "內心", "夢裡", "風中", "雨中", "途中", "世界", "出海口", "盡頭", "原地", "天涯", "歸途",
+      "陽光", "月光", "星空", "天空", "白雲", "微風", "雨水", "露水", "霧", "雪", "海洋", "河流", "浪花", "山峰", "森林", "花瓣", "落葉", "種子", "泥土", "飛鳥", "翅膀", "羽毛", "樹", "花", "光",
+      "牢籠", "牢房", "鐵窗", "高牆", "鎖鏈", "枷鎖", "鑰匙", "門", "出口", "窗框", "鏡子", "影子", "照片", "信件", "郵票", "船票", "燈火", "時鐘", "紙張", "墨水", "衣裳", "雨傘", "行李", "空椅", "足跡",
+      "母親", "父親", "家人", "朋友", "愛人", "陌生人", "旅人", "孩子", "少年", "囚徒", "白髮", "皺紋", "雙手", "背影", "眼神", "微笑", "眼淚", "心跳", "擁抱", "承諾", "秘密", "陪伴", "依靠", "牽掛", "信任",
+      "愛", "思念", "孤獨", "寂寞", "悲傷", "遺憾", "失落", "害怕", "不安", "無奈", "希望", "勇氣", "自由", "束縛", "夢想", "記憶", "回憶", "期待", "渴望", "迷惘", "沉默", "心碎", "理想", "現實", "靈魂",
+      "等待", "尋找", "想念", "相信", "守護", "忘記", "記得", "放手", "放下", "失去", "擁有", "珍惜", "理解", "原諒", "接受", "拒絕", "逃避", "面對", "選擇", "懷念", "想", "愛著", "害怕著", "盼望", "遺忘",
+      "離開", "回來", "停留", "穿透", "滲透", "流成", "背對", "看見", "聽見", "藏", "打開", "釋放", "掙扎", "解開", "走過", "靠近", "遇見", "告別", "重逢", "抵達", "出發", "綻放", "凋零", "消失", "重生",
+      "溫柔", "脆弱", "堅強", "破碎", "完整", "真實", "陌生", "熟悉", "美麗", "遙遠", "生鏽", "潮濕", "遲來", "漫長", "無聲", "迷迷濛濛", "潸潸渺渺", "慢慢", "靜靜", "微微", "輕輕", "深深", "漸漸", "悄悄", "仍然",
+      "一片", "一場", "一條", "一封", "一盞", "一扇", "一座", "一棵", "一朵", "一段", "一個", "一雙", "每一次", "那一刻", "的時候", "像", "可以", "不能", "已經", "終於", "依然", "不再", "即使", "直到", "只是"
+    ];
+
+    // 無限使用基本文字與標點符號
+    const BASIC_WORDS = [
+      "我", "你", "他", "她", "我們", "自己", "的", "了", "著", "過", "在", "是", "不", "沒有",
+      "把", "被", "將", "讓", "與", "和", "而", "卻", "也", "就", "才", "又", "仍", "只", "像",
+      "因為", "所以", "如果", "一個", "一座", "一片", "一條"
+    ];
+    const PUNCTUATIONS = ["，", "。", "！", "？", "、", "；", "：", "……", "——"];
+
+    // 排除基本文字後的可抽取隨機詞庫
+    const DRAWABLE_WORDS = MASTER_WORDS_300.filter(w => !BASIC_WORDS.includes(w));
+
+    // 簡易動詞與形容詞集合（確保手牌具備詞性平衡，容易成句）
+    const VERB_WORDS = new Set([
+      "等待", "尋找", "想念", "相信", "守護", "忘記", "記得", "放手", "放下", "失去", "擁有", "珍惜",
+      "理解", "原諒", "接受", "拒絕", "逃避", "面對", "選擇", "懷念", "想", "愛著", "害怕著", "盼望",
+      "遺忘", "離開", "回來", "停留", "穿透", "滲透", "流成", "背對", "看見", "聽見", "藏", "打開",
+      "釋放", "掙扎", "解開", "走過", "靠近", "遇見", "告別", "重逢", "抵達", "出發", "綻放", "凋零", "消失", "重生"
+    ]);
+    const ADJ_ADV_WORDS = new Set([
+      "溫柔", "脆弱", "堅強", "破碎", "完整", "真實", "陌生", "熟悉", "美麗", "遙遠", "生鏽", "潮濕",
+      "遲來", "漫長", "無聲", "迷迷濛濛", "潸潸渺渺", "慢慢", "靜靜", "微微", "輕輕", "深深", "漸漸", "悄悄", "仍然"
+    ]);
+
+    const PLAYER_COLORS = ["#c8963e", "#3b8266", "#3d6b99", "#b5484a"];
+    const DEFAULT_MP_NAMES = ["玩家A", "玩家B", "玩家C", "玩家D"];
+    const STORAGE_KEY = "ziyou_poetry_cards_v1";
+
+    // ==========================================
+    // 3. 遊戲狀態管理
+    // ==========================================
+    let state = {
+      mode: "solo", // 'solo' | 'multi'
+      playerCount: 1,
+      players: [],
+      character: null,
+      totalBars: 4,
+      completedLines: [], // { text, author, color }
+      currentTurnIndex: 0,
+      currentRound: 1,
+      hand: [], // { id, text, type: 'random'|'custom' }
+      currentLine: [], // { id, text, type: 'random'|'custom'|'basic'|'punct' }
+      selectedComposedIndex: -1,
+      undoStack: [],
+      pardonsLeft: 5,
+      swapsLeft: 3,
+      isSwapMode: false,
+      swapSelectionIds: new Set(),
+      soundEnabled: true,
+      reduceMotion: false,
+      inProgress: false
+    };
+
+    let tileUidCounter = 1;
+    const nextTileId = () => `tile_${tileUidCounter++}`;
+
+    // ==========================================
+    // 4. Web Audio API 擬真音效合成器
+    // ==========================================
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === "wood") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.07);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "door") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(68, now);
+          osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        } else if (type === "break") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "escape") {
+          [261.63, 329.63, 392.00, 523.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.6);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 5. 畫面切換與提示工具
+    // ==========================================
+    function switchView(viewId) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      const navHomeBtn = document.getElementById("btn-nav-home");
+      if (viewId === "view-home") {
+        navHomeBtn.classList.add("hidden");
+      } else {
+        navHomeBtn.classList.remove("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openModal(html) {
+      document.getElementById("modal-content").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+
+    function confirmLeaveIfActive(callback) {
+      if (!state.inProgress) {
+        callback();
+        return;
+      }
+      openModal(`
+        <h3 style="color:var(--text-gold); margin-bottom:10px; letter-spacing:2px;">⚠️ 確定要離開目前進度嗎？</h3>
+        <p style="font-size:13px; color:#d6c8b6; line-height:1.6; margin-bottom:18px;">
+          你目前仍在牢房創作中，若返回首頁或重新開始，尚未完成的越獄詩句將不會保留。
+        </p>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button class="btn-ghost" onclick="closeModal()">繼續創作</button>
+          <button class="btn-primary btn-danger" id="modal-confirm-leave" style="padding:8px 16px; font-size:13px;">確定離開</button>
+        </div>
+      `);
+      document.getElementById("modal-confirm-leave").onclick = () => {
+        state.inProgress = false;
+        closeModal();
+        callback();
+      };
+    }
+
+    // ==========================================
+    // 6. 詞彙抽取演算法（60% 主題詞彙 + 40% 一般詞庫 + 詞性平衡）
+    // ==========================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawBalancedHand(count, character, excludeWords = new Set()) {
+      const themePool = shuffleArray(
+        DRAWABLE_WORDS.filter(w => character.keywords.includes(w) && !excludeWords.has(w))
+      );
+      const generalPool = shuffleArray(
+        DRAWABLE_WORDS.filter(w => !character.keywords.includes(w) && !excludeWords.has(w))
+      );
+
+      const targetThemeCount = Math.round(count * 0.6);
+      const chosen = [];
+      const usedSet = new Set(excludeWords);
+
+      // 1. 先抽 60% 主題相關詞
+      for (const w of themePool) {
+        if (chosen.length >= targetThemeCount) break;
+        if (!usedSet.has(w)) {
+          chosen.push(w);
+          usedSet.add(w);
+        }
+      }
+
+      // 2. 確保至少包含適量的動詞與形容詞（避免全名詞難成句）
+      const minVerbs = Math.max(3, Math.floor(count * 0.25));
+      const minAdjs = Math.max(2, Math.floor(count * 0.15));
+
+      let currentVerbs = chosen.filter(w => VERB_WORDS.has(w)).length;
+      for (const w of generalPool) {
+        if (chosen.length >= count || currentVerbs >= minVerbs) break;
+        if (!usedSet.has(w) && VERB_WORDS.has(w)) {
+          chosen.push(w);
+          usedSet.add(w);
+          currentVerbs++;
+        }
+      }
+
+      let currentAdjs = chosen.filter(w => ADJ_ADV_WORDS.has(w)).length;
+      for (const w of generalPool) {
+        if (chosen.length >= count || currentAdjs >= minAdjs) break;
+        if (!usedSet.has(w) && ADJ_ADV_WORDS.has(w)) {
+          chosen.push(w);
+          usedSet.add(w);
+          currentAdjs++;
+        }
+      }
+
+      // 3. 剩餘名額從一般詞庫補足（若不足再從主題池補）
+      for (const w of generalPool) {
+        if (chosen.length >= count) break;
+        if (!usedSet.has(w)) {
+          chosen.push(w);
+          usedSet.add(w);
+        }
+      }
+      for (const w of themePool) {
+        if (chosen.length >= count) break;
+        if (!usedSet.has(w)) {
+          chosen.push(w);
+          usedSet.add(w);
+        }
+      }
+
+      return shuffleArray(chosen).map(text => ({
+        id: nextTileId(),
+        text,
+        type: "random"
+      }));
+    }
+
+    // ==========================================
+    // 7. 首頁與玩家設定邏輯
+    // ==========================================
+    function openSetup(mode) {
+      state.mode = mode;
+      state.playerCount = mode === "solo" ? 1 : 2;
+      document.getElementById("setup-title").textContent = mode === "solo" ? "單人模式：獨自越獄" : "多人模式：共犯越獄";
+      document.getElementById("multi-count-area").classList.toggle("hidden", mode === "solo");
+
+      document.querySelectorAll(".count-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.count) === state.playerCount);
+      });
+
+      renderPlayerInputs();
+      switchView("view-setup");
+    }
+
+    function renderPlayerInputs() {
+      const container = document.getElementById("player-inputs-list");
+      container.innerHTML = "";
+      const count = state.mode === "solo" ? 1 : state.playerCount;
+
+      for (let i = 0; i < count; i++) {
+        const defaultName = state.mode === "solo" ? "獨行囚徒" : DEFAULT_MP_NAMES[i];
+        const row = document.createElement("div");
+        row.className = "player-row";
+        row.innerHTML = `
+          <span class="color-dot" style="background:${PLAYER_COLORS[i]};"></span>
+          <span style="font-size:12px; color:var(--text-muted); width:54px;">${state.mode === "solo" ? "創作者" : DEFAULT_MP_NAMES[i]}</span>
+          <input type="text" maxlength="12" placeholder="${defaultName}" data-player-idx="${i}">
+        `;
+        container.appendChild(row);
+      }
+
+      const rulesEl = document.getElementById("setup-rules-text");
+      if (state.mode === "solo") {
+        rulesEl.innerHTML = `
+          <strong>單人越獄規則：</strong><br>
+          • 初始隨機發放 <strong>30 個</strong>木製文字牌，剩餘手牌保留至下一句。<br>
+          • 每句詩至少使用 1 個隨機文字牌，完成 <strong>4 句詩</strong>解除 4 道欄杆即可越獄。<br>
+          • 整局可使用 <strong>5 次文字特赦</strong>（自造詞）與 <strong>3 次偷天換字</strong>（每次換 1～5 張）。
+        `;
+      } else {
+        const totalLines = count * 2;
+        rulesEl.innerHTML = `
+          <strong>多人共犯規則（${count} 人同機輪流）：</strong><br>
+          • 每人每回合發放 <strong>15 個</strong>全新隨機文字牌，共同接力完成同一首詩。<br>
+          • 共進行 <strong>2 輪</strong>，每人每輪創作 1 句（合計 <strong>${totalLines} 句詩</strong>、解除 ${totalLines} 道欄杆）。<br>
+          • 每人每回合擁有 <strong>3 次文字特赦</strong> 與 <strong>1 次偷天換字</strong>。
+        `;
+      }
+    }
+
+    document.querySelectorAll(".count-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.playerCount = Number(btn.dataset.count);
+        document.querySelectorAll(".count-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPlayerInputs();
+      });
+    });
+
+    document.getElementById("confirm-setup-btn").addEventListener("click", () => {
+      const inputs = document.querySelectorAll("#player-inputs-list input");
+      state.players = Array.from(inputs).map((inp, idx) => ({
+        name: inp.value.trim() || (state.mode === "solo" ? "獨行囚徒" : DEFAULT_MP_NAMES[idx]),
+        color: PLAYER_COLORS[idx]
+      }));
+
+      // 重置抽卡舞台
+      state.character = null;
+      const cardWrapper = document.getElementById("draw-card-wrapper");
+      cardWrapper.classList.remove("flipped");
+      document.getElementById("btn-enter-cell").classList.add("hidden");
+      document.getElementById("btn-roll-character").textContent = "🚪 開啟鐵門・抽取檔案";
+      switchView("view-draw");
+    });
+
+    // ==========================================
+    // 8. 角色圖像抽卡舞台邏輯
+    // ==========================================
+    function populateCharacterCard(char) {
+      document.getElementById("draw-id").textContent = char.id;
+      document.getElementById("draw-name").textContent = char.name;
+      document.getElementById("draw-room").textContent = char.room;
+      document.getElementById("draw-image").src = char.image;
+      document.getElementById("draw-crime").textContent = char.crime;
+      document.getElementById("draw-year").textContent = char.year;
+      document.getElementById("draw-reason").textContent = char.reason;
+      document.getElementById("draw-scenario").textContent = char.scenario;
+    }
+
+    document.getElementById("btn-roll-character").addEventListener("click", () => {
+      const btn = document.getElementById("btn-roll-character");
+      const cardWrapper = document.getElementById("draw-card-wrapper");
+      btn.disabled = true;
+      cardWrapper.classList.remove("flipped");
+      playSound("door");
+
+      // 快速輪轉門牌與角色預覽動畫
+      let ticks = 0;
+      const maxTicks = state.reduceMotion ? 1 : 10;
+      const interval = setInterval(() => {
+        const tempChar = CHARACTERS[ticks % CHARACTERS.length];
+        populateCharacterCard(tempChar);
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          const picked = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+          state.character = picked;
+          populateCharacterCard(picked);
+          cardWrapper.classList.add("flipped");
+          playSound("wood");
+          btn.disabled = false;
+          btn.textContent = "🔄 重新抽取檔案";
+          document.getElementById("btn-enter-cell").classList.remove("hidden");
+        }
+      }, 65);
+    });
+
+    // 滑鼠 3D 卡牌傾斜特效
+    const drawCardWrapper = document.getElementById("draw-card-wrapper");
+    drawCardWrapper.addEventListener("mousemove", (e) => {
+      if (state.reduceMotion || !drawCardWrapper.classList.contains("flipped")) return;
+      const rect = drawCardWrapper.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      drawCardWrapper.style.transform = `rotateY(${180 + x / 18}deg) rotateX(${-y / 18}deg) scale(1.02)`;
+    });
+    drawCardWrapper.addEventListener("mouseleave", () => {
+      drawCardWrapper.style.transform = "";
+    });
+
+    // ==========================================
+    // 9. 進入牢房與核心遊戲迴圈
+    // ==========================================
+    document.getElementById("btn-enter-cell").addEventListener("click", () => {
+      if (!state.character) return;
+      startGameplaySession();
+    });
+
+    function startGameplaySession() {
+      const char = state.character;
+      document.documentElement.style.setProperty("--theme-color", char.themeColor);
+
+      state.inProgress = true;
+      state.completedLines = [];
+      state.currentTurnIndex = 0;
+      state.currentRound = 1;
+      state.totalBars = state.mode === "solo" ? 4 : state.playerCount * 2;
+      state.currentLine = [];
+      state.selectedComposedIndex = -1;
+      state.undoStack = [];
+      state.isSwapMode = false;
+      state.swapSelectionIds.clear();
+
+      if (state.mode === "solo") {
+        state.pardonsLeft = 5;
+        state.swapsLeft = 3;
+        state.hand = drawBalancedHand(30, char);
+      } else {
+        state.pardonsLeft = 3;
+        state.swapsLeft = 1;
+        state.hand = drawBalancedHand(15, char);
+      }
+
+      renderBasicDrawers();
+      renderGameScreen();
+      switchView("view-game");
+    }
+
+    function renderBasicDrawers() {
+      const wordsGrid = document.getElementById("basic-words-grid");
+      const punctGrid = document.getElementById("punct-grid");
+      wordsGrid.innerHTML = "";
+      punctGrid.innerHTML = "";
+
+      BASIC_WORDS.forEach(w => {
+        const btn = document.createElement("button");
+        btn.className = "basic-chip";
+        btn.textContent = w;
+        btn.onclick = () => addTokenToComposer({ id: nextTileId(), text: w, type: "basic" });
+        wordsGrid.appendChild(btn);
+      });
+
+      PUNCTUATIONS.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "basic-chip punct-chip";
+        btn.textContent = p;
+        btn.onclick = () => addTokenToComposer({ id: nextTileId(), text: p, type: "punct" });
+        punctGrid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("basic-toggle-btn").addEventListener("click", () => {
+      const drawer = document.getElementById("basic-drawer-content");
+      const arrow = document.getElementById("basic-toggle-arrow");
+      const isCollapsed = drawer.classList.toggle("collapsed");
+      arrow.textContent = isCollapsed ? "▼ 展開" : "▲ 收合";
+    });
+
+    function saveUndoSnapshot() {
+      state.undoStack.push({
+        hand: state.hand.map(t => ({ ...t })),
+        currentLine: state.currentLine.map(t => ({ ...t }))
+      });
+      if (state.undoStack.length > 30) state.undoStack.shift();
+    }
+
+    function addTokenToComposer(tokenObj) {
+      if (state.isSwapMode) {
+        showToast("請先完成或取消「偷天換字」模式");
+        return;
+      }
+      saveUndoSnapshot();
+      playSound("wood");
+
+      if (tokenObj.type === "random" || tokenObj.type === "custom") {
+        state.hand = state.hand.filter(t => t.id !== tokenObj.id);
+      }
+      state.currentLine.push(tokenObj);
+      state.selectedComposedIndex = -1;
+      renderGameScreen();
+    }
+
+    function removeComposedToken(index) {
+      if (index < 0 || index >= state.currentLine.length) return;
+      saveUndoSnapshot();
+      playSound("wood");
+
+      const removed = state.currentLine.splice(index, 1)[0];
+      if (removed.type === "random" || removed.type === "custom") {
+        state.hand.push(removed);
+      }
+      state.selectedComposedIndex = -1;
+      renderGameScreen();
+    }
+
+    function renderGameScreen() {
+      const char = state.character;
+
+      // 頂部角色與牢房標籤
+      const badge = document.getElementById("game-room-badge");
+      badge.textContent = `${char.id}｜${char.name} · ${char.room}（${char.cellCategory}）`;
+      badge.style.backgroundColor = char.themeColor;
+      document.getElementById("game-crime-title").textContent = char.crime;
+      document.getElementById("poem-theme-hint").textContent = `情境：${char.crime}`;
+
+      // 多人狀態列
+      const mpBanner = document.getElementById("mp-turn-banner");
+      if (state.mode === "multi") {
+        mpBanner.classList.remove("hidden");
+        const curPlayer = state.players[state.currentTurnIndex];
+        document.getElementById("mp-round-label").textContent = `第 ${state.currentRound} / 2 輪`;
+        const authorEl = document.getElementById("mp-current-author");
+        authorEl.textContent = curPlayer.name;
+        authorEl.style.color = curPlayer.color;
+
+        const pillsEl = document.getElementById("mp-players-pills");
+        pillsEl.innerHTML = "";
+        state.players.forEach((p, idx) => {
+          const doneCount = state.completedLines.filter(l => l.authorIndex === idx).length;
+          const pill = document.createElement("span");
+          pill.className = `mp-pill ${idx === state.currentTurnIndex ? "current" : ""}`;
+          pill.innerHTML = `<span class="color-dot" style="width:10px;height:10px;background:${p.color};"></span>${p.name} (${doneCount}/2)`;
+          pillsEl.appendChild(pill);
+        });
+      } else {
+        mpBanner.classList.add("hidden");
+      }
+
+      // 牢房進度與鐵欄杆渲染
+      const doneLines = state.completedLines.length;
+      const ratio = doneLines / state.totalBars;
+      document.getElementById("cell-light-overlay").style.opacity = (0.08 + ratio * 0.85).toFixed(2);
+      document.getElementById("progress-bar-fill").style.width = `${ratio * 100}%`;
+      document.getElementById("progress-text").textContent = `${doneLines} / ${state.totalBars} 道欄杆已解除`;
+
+      const track = document.getElementById("bars-visual-track");
+      track.innerHTML = "";
+      for (let i = 0; i < state.totalBars; i++) {
+        const bar = document.createElement("div");
+        bar.className = `iron-bar ${i < doneLines ? "broken" : ""}`;
+        track.appendChild(bar);
+      }
+
+      // 已提交詩作區
+      const linesList = document.getElementById("submitted-lines-list");
+      if (state.completedLines.length === 0) {
+        linesList.innerHTML = `<div class="empty-poem-hint">尚未寫下詩句。請從下方點選木製文字牌組合你的第一句詩……</div>`;
+      } else {
+        linesList.innerHTML = "";
+        state.completedLines.forEach(line => {
+          const row = document.createElement("div");
+          row.className = "poem-line-item";
+          row.innerHTML = `
+            <span>${escapeHtml(line.text)}</span>
+            ${state.mode === "multi" ? `<span class="line-author-tag" style="background:${line.color};">${escapeHtml(line.author)}</span>` : ""}
+          `;
+          linesList.appendChild(row);
+        });
+      }
+
+      // 目前詩句編輯區
+      const slots = document.getElementById("composer-slots");
+      slots.innerHTML = "";
+      if (state.currentLine.length === 0) {
+        slots.innerHTML = `<span style="color:#6e5d4f; font-size:13px;">點擊下方木牌或基本文字加入詩句……</span>`;
+      } else {
+        state.currentLine.forEach((tok, idx) => {
+          const el = document.createElement("span");
+          let cls = "composed-token";
+          if (tok.type === "custom") cls += " custom-token";
+          if (tok.type === "basic" || tok.type === "punct") cls += " basic-token";
+          if (idx === state.selectedComposedIndex) cls += " selected-order";
+          el.className = cls;
+          el.textContent = tok.text;
+          el.draggable = true;
+
+          // 點擊選取排序（手機與電腦皆可輕鬆操作）
+          el.onclick = () => {
+            state.selectedComposedIndex = state.selectedComposedIndex === idx ? -1 : idx;
+            renderGameScreen();
+          };
+
+          // 桌面拖曳排序支援
+          el.ondragstart = (e) => e.dataTransfer.setData("text/plain", idx);
+          el.ondragover = (e) => e.preventDefault();
+          el.ondrop = (e) => {
+            e.preventDefault();
+            const fromIdx = Number(e.dataTransfer.getData("text/plain"));
+            if (!isNaN(fromIdx) && fromIdx !== idx) {
+              saveUndoSnapshot();
+              const [moved] = state.currentLine.splice(fromIdx, 1);
+              state.currentLine.splice(idx, 0, moved);
+              state.selectedComposedIndex = -1;
+              renderGameScreen();
+            }
+          };
+
+          slots.appendChild(el);
+        });
+      }
+
+      // 選取排序工具列
+      const reorderBar = document.getElementById("token-reorder-bar");
+      if (state.selectedComposedIndex >= 0 && state.currentLine[state.selectedComposedIndex]) {
+        reorderBar.classList.remove("hidden");
+        document.getElementById("selected-token-label").textContent = `「${state.currentLine[state.selectedComposedIndex].text}」`;
+        document.getElementById("btn-move-left").disabled = state.selectedComposedIndex === 0;
+        document.getElementById("btn-move-right").disabled = state.selectedComposedIndex === state.currentLine.length - 1;
+      } else {
+        reorderBar.classList.add("hidden");
+      }
+
+      // 操作按鈕狀態
+      document.getElementById("btn-undo").disabled = state.undoStack.length === 0;
+      document.getElementById("btn-clear-line").disabled = state.currentLine.length === 0;
+      const pardonBtn = document.getElementById("btn-pardon");
+      pardonBtn.textContent = `✨ 文字特赦 (${state.pardonsLeft})`;
+      pardonBtn.disabled = state.pardonsLeft <= 0;
+
+      const swapBtn = document.getElementById("btn-swap-mode");
+      swapBtn.textContent = `🔀 偷天換字 (${state.swapsLeft})`;
+      swapBtn.disabled = state.swapsLeft <= 0 && !state.isSwapMode;
+      swapBtn.classList.toggle("active-mode", state.isSwapMode);
+
+      // 偷天換字橫幅
+      const swapBanner = document.getElementById("swap-banner");
+      swapBanner.classList.toggle("hidden", !state.isSwapMode);
+      document.getElementById("swap-selected-count").textContent = state.swapSelectionIds.size;
+      document.getElementById("btn-confirm-swap").disabled = state.swapSelectionIds.size === 0;
+
+      // 隨機手牌區
+      document.getElementById("hand-count").textContent = state.hand.length;
+      const handGrid = document.getElementById("hand-tiles-grid");
+      handGrid.innerHTML = "";
+      state.hand.forEach(tile => {
+        const btn = document.createElement("button");
+        let cls = "wood-tile";
+        if (tile.type === "custom") cls += " custom-tile";
+        if (state.isSwapMode && state.swapSelectionIds.has(tile.id)) cls += " swap-selected";
+        btn.className = cls;
+        btn.textContent = tile.text;
+
+        btn.onclick = () => {
+          if (state.isSwapMode) {
+            if (tile.type === "custom") {
+              showToast("自造文字牌不可參與偷天換字");
+              return;
+            }
+            if (state.swapSelectionIds.has(tile.id)) {
+              state.swapSelectionIds.delete(tile.id);
+            } else {
+              if (state.swapSelectionIds.size >= 5) {
+                showToast("每次最多選擇 5 個詞彙進行交換");
+                return;
+              }
+              state.swapSelectionIds.add(tile.id);
+            }
+            playSound("wood");
+            renderGameScreen();
+          } else {
+            addTokenToComposer(tile);
+          }
+        };
+        handGrid.appendChild(btn);
+      });
+    }
+
+    // 排序與移除按鈕事件
+    document.getElementById("btn-move-left").onclick = () => {
+      const idx = state.selectedComposedIndex;
+      if (idx > 0) {
+        saveUndoSnapshot();
+        [state.currentLine[idx - 1], state.currentLine[idx]] = [state.currentLine[idx], state.currentLine[idx - 1]];
+        state.selectedComposedIndex = idx - 1;
+        renderGameScreen();
+      }
+    };
+
+    document.getElementById("btn-move-right").onclick = () => {
+      const idx = state.selectedComposedIndex;
+      if (idx >= 0 && idx < state.currentLine.length - 1) {
+        saveUndoSnapshot();
+        [state.currentLine[idx + 1], state.currentLine[idx]] = [state.currentLine[idx], state.currentLine[idx + 1]];
+        state.selectedComposedIndex = idx + 1;
+        renderGameScreen();
+      }
+    };
+
+    document.getElementById("btn-remove-selected").onclick = () => {
+      removeComposedToken(state.selectedComposedIndex);
+    };
+
+    document.getElementById("btn-undo").onclick = () => {
+      if (state.undoStack.length === 0) return;
+      const prev = state.undoStack.pop();
+      state.hand = prev.hand;
+      state.currentLine = prev.currentLine;
+      state.selectedComposedIndex = -1;
+      playSound("wood");
+      renderGameScreen();
+    };
+
+    document.getElementById("btn-clear-line").onclick = () => {
+      if (state.currentLine.length === 0) return;
+      saveUndoSnapshot();
+      state.currentLine.forEach(tok => {
+        if (tok.type === "random" || tok.type === "custom") {
+          state.hand.push(tok);
+        }
+      });
+      state.currentLine = [];
+      state.selectedComposedIndex = -1;
+      playSound("wood");
+      renderGameScreen();
+    };
+
+    // 文字特赦（自造文字）
+    document.getElementById("btn-pardon").onclick = () => {
+      if (state.pardonsLeft <= 0) return;
+      openModal(`
+        <h3 style="color:var(--text-gold); margin-bottom:8px; letter-spacing:2px;">✨ 文字特赦（剩餘 ${state.pardonsLeft} 次）</h3>
+        <p style="font-size:12.5px; color:#c4b5a2; margin-bottom:14px;">
+          你可以親自寫下一個詞彙（最多 6 個字，不可為空白），系統將為你刻製一張專屬的灰綠色自造木牌。
+        </p>
+        <input type="text" id="pardon-input" class="title-input-field" maxlength="6" placeholder="請輸入 1～6 個中文字或詞彙">
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button class="btn-ghost" onclick="closeModal()">取消</button>
+          <button class="btn-primary" id="btn-confirm-pardon" style="padding:8px 16px; font-size:13px;">刻製木牌</button>
+        </div>
+      `);
+      const inp = document.getElementById("pardon-input");
+      inp.focus();
+      document.getElementById("btn-confirm-pardon").onclick = () => {
+        const val = inp.value.trim();
+        if (!val) {
+          showToast("請輸入有效文字，不可為空白！");
+          return;
+        }
+        state.pardonsLeft--;
+        state.hand.unshift({
+          id: nextTileId(),
+          text: val,
+          type: "custom"
+        });
+        playSound("wood");
+        closeModal();
+        renderGameScreen();
+        showToast(`已新增自造木牌「${val}」`);
+      };
+    };
+
+    // 偷天換字
+    document.getElementById("btn-swap-mode").onclick = () => {
+      if (state.swapsLeft <= 0 && !state.isSwapMode) return;
+      state.isSwapMode = !state.isSwapMode;
+      state.swapSelectionIds.clear();
+      renderGameScreen();
+    };
+
+    document.getElementById("btn-cancel-swap").onclick = () => {
+      state.isSwapMode = false;
+      state.swapSelectionIds.clear();
+      renderGameScreen();
+    };
+
+    document.getElementById("btn-confirm-swap").onclick = () => {
+      const swapCount = state.swapSelectionIds.size;
+      if (swapCount === 0) return;
+
+      const excluded = new Set([
+        ...state.hand.map(t => t.text),
+        ...state.currentLine.map(t => t.text)
+      ]);
+
+      state.hand = state.hand.filter(t => !state.swapSelectionIds.has(t.id));
+      const newTiles = drawBalancedHand(swapCount, state.character, excluded);
+      state.hand.push(...newTiles);
+
+      state.swapsLeft--;
+      state.isSwapMode = false;
+      state.swapSelectionIds.clear();
+      playSound("wood");
+      renderGameScreen();
+      showToast(`已成功交換 ${swapCount} 張新木牌！`);
+    };
+
+    // 提交完成本句與通關判定
+    document.getElementById("btn-submit-line").onclick = () => {
+      if (state.currentLine.length === 0) {
+        showToast("詩句不可為空白，請先組合文字！");
+        return;
+      }
+      const hasNonPunct = state.currentLine.some(t => t.type !== "punct");
+      if (!hasNonPunct) {
+        showToast("詩句不可只有標點符號！");
+        return;
+      }
+      const hasRandomCard = state.currentLine.some(t => t.type === "random");
+      if (!hasRandomCard) {
+        showToast("每句詩至少需使用 1 個隨機抽取的木牌詞彙！");
+        return;
+      }
+
+      const lineText = state.currentLine.map(t => t.text).join("");
+      const authorObj = state.players[state.currentTurnIndex];
+
+      state.completedLines.push({
+        text: lineText,
+        author: authorObj.name,
+        authorIndex: state.currentTurnIndex,
+        color: authorObj.color
+      });
+
+      state.currentLine = [];
+      state.selectedComposedIndex = -1;
+      state.undoStack = [];
+      state.isSwapMode = false;
+      state.swapSelectionIds.clear();
+
+      playSound("break");
+
+      // 檢查是否達成通關條件
+      if (state.completedLines.length >= state.totalBars) {
+        state.inProgress = false;
+        renderGameScreen();
+        setTimeout(() => {
+          playSound("escape");
+          showEscapeScreen();
+        }, 650);
+        return;
+      }
+
+      // 單人模式：保留剩餘手牌繼續下一句
+      if (state.mode === "solo") {
+        renderGameScreen();
+        showToast(`解除第 ${state.completedLines.length} 道欄杆！`);
+        return;
+      }
+
+      // 多人模式：切換至下一位玩家與交接畫面
+      state.currentTurnIndex++;
+      if (state.currentTurnIndex >= state.playerCount) {
+        state.currentTurnIndex = 0;
+        state.currentRound++;
+      }
+
+      const nextPlayer = state.players[state.currentTurnIndex];
+      document.getElementById("handoff-round-info").textContent = `第 ${state.currentRound} / 2 輪 · 共犯接力`;
+      const badgeEl = document.getElementById("handoff-next-player");
+      badgeEl.textContent = nextPlayer.name;
+      badgeEl.style.backgroundColor = nextPlayer.color;
+      document.getElementById("handoff-progress-info").textContent = `共同逃脫進度：${state.completedLines.length} / ${state.totalBars} 道欄杆已解除`;
+
+      switchView("view-handoff");
+    };
+
+    document.getElementById("btn-handoff-ready").onclick = () => {
+      state.pardonsLeft = 3;
+      state.swapsLeft = 1;
+      state.hand = drawBalancedHand(15, state.character);
+      renderGameScreen();
+      switchView("view-game");
+    };
+
+    // 查看目前角色情境卡彈窗
+    document.getElementById("btn-peek-card").onclick = () => {
+      const c = state.character;
+      openModal(`
+        <div style="text-align:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:var(--text-gold); font-size:17px;">${c.id}｜${c.name}</strong>
+            <span class="prison-badge">${c.room}</span>
+          </div>
+          <img src="${c.image}" alt="${c.name}" style="width:100%; max-height:240px; object-fit:cover; border-radius:6px; border:2px solid var(--brass-dim); margin-bottom:10px;">
+          <div style="background:#14100d; padding:8px; border-radius:4px; color:var(--text-gold); font-weight:bold; margin-bottom:8px;">${c.crime}（${c.year}）</div>
+          <p style="font-size:12.5px; color:#d6c8b6; text-align:left; line-height:1.6; margin-bottom:8px;"><strong>判刑原因：</strong>${c.reason}</p>
+          <p style="font-size:12.5px; color:#ffe4b5; text-align:left; line-height:1.6; background:rgba(200,150,62,0.12); padding:8px; border-radius:4px;"><strong>靈魂情境：</strong>${c.scenario}</p>
+          <button class="btn-primary" onclick="closeModal()" style="margin-top:14px; width:100%; padding:9px;">返回創作</button>
+        </div>
+      `);
+    };
+
+    // ==========================================
+    // 10. 越獄成功畫面與數位詩卡 Canvas 生成
+    // ==========================================
+    function showEscapeScreen() {
+      const char = state.character;
+      document.getElementById("escape-main-title").textContent = state.mode === "solo" ? "成功越獄" : "全員成功越獄";
+      document.getElementById("escape-quote-text").textContent = state.mode === "solo"
+        ? "「你釋放的不只是文字，也是曾經被困住的自己。」"
+        : "「一個人可能找不到出口，但我們可以用彼此的文字，一起走向自由。」";
+      document.getElementById("escape-card-tag").textContent = `${char.id}｜${char.name} · ${char.crime}`;
+
+      const displayEl = document.getElementById("escape-poem-display");
+      displayEl.innerHTML = "";
+      state.completedLines.forEach(line => {
+        const div = document.createElement("div");
+        div.className = "poem-line-item";
+        div.innerHTML = `
+          <span>${escapeHtml(line.text)}</span>
+          ${state.mode === "multi" ? `<span class="line-author-tag" style="background:${line.color};">${escapeHtml(line.author)}</span>` : ""}
+        `;
+        displayEl.appendChild(div);
+      });
+
+      document.getElementById("escape-cell-poem-meta").innerHTML = `
+        <div><strong>囚徒與牢房：</strong>${char.id}｜${char.name}（${char.room} / ${char.cellCategory}）</div>
+        <div><strong>對應原詩名：</strong>${char.poemMeta.title} | <strong>作者：</strong>${char.poemMeta.author} | <strong>來源：</strong>${char.poemMeta.source}</div>
+        <div style="margin-top:4px; color:#b8a896;"><strong>作品介紹：</strong>${char.poemMeta.intro}</div>
+      `;
+
+      switchView("view-escape");
+    }
+
+    document.getElementById("btn-go-card-gen").onclick = () => {
+      document.getElementById("poem-title-input").value = "";
+      renderPoetryCanvas();
+      switchView("view-card-gen");
+    };
+
+    document.getElementById("poem-title-input").addEventListener("input", () => {
+      renderPoetryCanvas();
+    });
+
+    function renderPoetryCanvas(customData = null) {
+      const canvas = document.getElementById("poetry-canvas");
+      const ctx = canvas.getContext("2d");
+
+      const data = customData || {
+        charId: state.character.id,
+        charName: state.character.name,
+        room: state.character.room,
+        crime: state.character.crime,
+        themeColor: state.character.themeColor,
+        image: state.character.image,
+        title: document.getElementById("poem-title-input").value.trim() || "無題",
+        lines: state.completedLines,
+        authors: state.players.map(p => p.name).join("、"),
+        modeLabel: state.mode === "solo" ? "單人越獄" : `多人共犯（${state.playerCount}人）`,
+        date: new Date().toLocaleDateString("zh-TW")
+      };
+
+      // 依實際詩句數量動態計算畫布高度，確保多人長詩（6～8句）完整呈現不截斷
+      const width = 720;
+      const lineSpacing = 48;
+      const poemBlockHeight = Math.max(220, data.lines.length * lineSpacing + 60);
+      const height = 660 + poemBlockHeight;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // 背景米白美術紙底色
+      ctx.fillStyle = "#f5efe2";
+      ctx.fillRect(0, 0, width, height);
+
+      // 細緻外框與主題色內框
+      ctx.strokeStyle = "#2b2017";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, width - 40, height - 40);
+
+      ctx.strokeStyle = data.themeColor || "#8f2428";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, width - 72, height - 72);
+
+      // 頂部標籤與遊戲名稱
+      ctx.fillStyle = "#1b2d42";
+      ctx.fillRect(60, 62, 130, 32);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`嘉義舊監 · ${data.room}`, 125, 83);
+
+      ctx.fillStyle = "#78624d";
+      ctx.font = "bold 16px serif";
+      ctx.textAlign = "right";
+      ctx.fillText("《字由》釋放文字，拼出自由", width - 60, 84);
+
+      // 角色圖像框
+      const imgBoxY = 114;
+      const imgBoxH = 290;
+      ctx.fillStyle = "#1f1915";
+      ctx.fillRect(60, imgBoxY, width - 120, imgBoxH);
+
+      const drawCardRest = () => {
+        ctx.strokeStyle = "#3d3024";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(60, imgBoxY, width - 120, imgBoxH);
+
+        // 罪名橫幅
+        const bannerY = imgBoxY + imgBoxH + 20;
+        ctx.fillStyle = data.themeColor || "#33271d";
+        ctx.fillRect(60, bannerY, width - 120, 44);
+        ctx.fillStyle = "#f7e7ce";
+        ctx.font = "bold 19px serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${data.charId}｜${data.charName} —— ${data.crime}`, width / 2, bannerY + 29);
+
+        // 詩歌標題
+        const titleY = bannerY + 94;
+        ctx.fillStyle = "#1f1812";
+        ctx.font = "bold 30px serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`〈${data.title}〉`, width / 2, titleY);
+
+        // 分隔線
+        ctx.strokeStyle = "#bfa98e";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(180, titleY + 20);
+        ctx.lineTo(width - 180, titleY + 20);
+        ctx.stroke();
+
+        // 完整詩句逐行繪製
+        let currentY = titleY + 66;
+        data.lines.forEach(lineObj => {
+          ctx.fillStyle = "#261e18";
+          ctx.font = "600 22px serif";
+          ctx.textAlign = "center";
+          ctx.fillText(lineObj.text, width / 2, currentY);
+
+          if (data.modeLabel.startsWith("多人") && lineObj.author) {
+            ctx.fillStyle = "#8c755e";
+            ctx.font = "13px serif";
+            ctx.fillText(`—— ${lineObj.author}`, width / 2, currentY + 20);
+            currentY += lineSpacing + 8;
+          } else {
+            currentY += lineSpacing;
+          }
+        });
+
+        // 底部落款與假釋印章
+        const footerY = height - 92;
+        ctx.strokeStyle = "#cbb89e";
+        ctx.beginPath();
+        ctx.moveTo(60, footerY - 26);
+        ctx.lineTo(width - 60, footerY - 26);
+        ctx.stroke();
+
+        ctx.fillStyle = "#594736";
+        ctx.font = "15px serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`創作者：${data.authors}（${data.modeLabel}）`, 60, footerY + 4);
+        ctx.fillText(`越獄日期：${data.date}`, 60, footerY + 30);
+
+        // 紅色假釋核准印章
+        ctx.save();
+        ctx.translate(width - 125, footerY + 12);
+        ctx.rotate(-0.16);
+        ctx.strokeStyle = "#9e2a2b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-55, -22, 110, 44);
+        ctx.fillStyle = "#9e2a2b";
+        ctx.font = "bold 18px serif";
+        ctx.textAlign = "center";
+        ctx.fillText("假釋核准", 0, 7);
+        ctx.restore();
+      };
+
+      const img = new Image();
+      img.onload = () => {
+        // 置中裁切繪製角色插畫
+        const scale = Math.max((width - 120) / img.width, imgBoxH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const offsetX = 60 + ((width - 120) - drawW) / 2;
+        const offsetY = imgBoxY + (imgBoxH - drawH) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(60, imgBoxY, width - 120, imgBoxH);
+        ctx.clip();
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+        drawCardRest();
+      };
+      img.onerror = () => {
+        drawCardRest();
+      };
+      img.src = data.image;
+    }
+
+    document.getElementById("btn-download-png").onclick = () => {
+      const canvas = document.getElementById("poetry-canvas");
+      const title = document.getElementById("poem-title-input").value.trim() || "無題";
+      try {
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.download = `字由詩卡_${state.character.id}${state.character.name}_${title}.png`;
+        link.href = dataUrl;
+        link.click();
+        showToast("已開始下載 PNG 數位詩卡！");
+      } catch (e) {
+        showToast("請透過 GitHub Pages 或 VS Code Live Server 開啟以匯出 PNG");
+      }
+    };
+
+    document.getElementById("btn-copy-poem").onclick = () => {
+      const title = document.getElementById("poem-title-input").value.trim() || "無題";
+      const linesText = state.completedLines.map(l =>
+        state.mode === "multi" ? `${l.text}（${l.author}）` : l.text
+      ).join("\n");
+      const fullText = `〈${title}〉\n${linesText}\n\n——《字由》${state.character.id}｜${state.character.name}（${state.character.crime}）`;
+      navigator.clipboard.writeText(fullText).then(() => {
+        showToast("已複製完整詩作至剪貼簿！");
+      });
+    };
+
+    // ==========================================
+    // 11. localStorage 本機收藏與 10 角色圖鑑
+    // ==========================================
+    function getSavedCards() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedCards(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    document.getElementById("btn-save-collection").onclick = () => {
+      const list = getSavedCards();
+      const entry = {
+        uid: Date.now(),
+        charId: state.character.id,
+        charName: state.character.name,
+        room: state.character.room,
+        crime: state.character.crime,
+        themeColor: state.character.themeColor,
+        image: state.character.image,
+        title: document.getElementById("poem-title-input").value.trim() || "無題",
+        lines: state.completedLines,
+        authors: state.players.map(p => p.name).join("、"),
+        modeLabel: state.mode === "solo" ? "單人越獄" : `多人共犯（${state.playerCount}人）`,
+        date: new Date().toLocaleDateString("zh-TW")
+      };
+      list.unshift(entry);
+      setSavedCards(list);
+      showToast("已收藏至「我的詩卡收藏」！請記得也可下載 PNG 永久保存。");
+    };
+
+    function openCollectionView(mode = "collection") {
+      const statsArea = document.getElementById("collection-stats-area");
+      const grid = document.getElementById("collection-cards-grid");
+      grid.innerHTML = "";
+
+      if (mode === "archive") {
+        document.getElementById("collection-view-title").textContent = "🗂️ 嘉義舊監獄 · 十大囚徒檔案圖鑑";
+        statsArea.classList.add("hidden");
+
+        CHARACTERS.forEach(c => {
+          const item = document.createElement("div");
+          item.className = "saved-card-item";
+          item.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--text-gold);">${c.id}｜${c.name}</strong>
+              <span class="prison-badge">${c.room}</span>
+            </div>
+            <img src="${c.image}" alt="${c.name}" style="width:100%; height:180px; object-fit:cover; border-radius:4px; border:1px solid #3d3024;">
+            <div style="font-size:13px; font-weight:bold; color:#f0d9b5;">${c.crime}（${c.year}）</div>
+            <p style="font-size:12px; color:#b8a896; line-height:1.5;">${c.reason}</p>
+            <p style="font-size:11.5px; color:#e6c690; font-style:italic;">「${c.scenario}」</p>
+          `;
+          grid.appendChild(item);
+        });
+      } else {
+        document.getElementById("collection-view-title").textContent = "📜 我的詩卡收藏";
+        statsArea.classList.remove("hidden");
+        const saved = getSavedCards();
+        document.getElementById("saved-total-count").textContent = saved.length;
+
+        const unlockedSet = new Set(saved.map(s => s.charId));
+        const badgesEl = document.getElementById("unlock-badges-grid");
+        badgesEl.innerHTML = "";
+        CHARACTERS.forEach(c => {
+          const unlocked = unlockedSet.has(c.id);
+          const pill = document.createElement("div");
+          pill.className = `unlock-pill ${unlocked ? "unlocked" : ""}`;
+          pill.textContent = `${unlocked ? "🔓" : "🔒"} ${c.id} ${c.name}`;
+          badgesEl.appendChild(pill);
+        });
+
+        if (saved.length === 0) {
+          grid.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">目前尚無收藏詩卡，快開始一局越獄創作吧！</p>`;
+        } else {
+          saved.forEach(card => {
+            const item = document.createElement("div");
+            item.className = "saved-card-item";
+            const previewPoem = card.lines.map(l => escapeHtml(l.text)).join("<br>");
+            item.innerHTML = `
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-gold);">
+                <span>${card.charId}｜${card.charName}</span>
+                <span>${card.date}</span>
+              </div>
+              <div style="font-size:16px; font-weight:bold;">〈${escapeHtml(card.title)}〉</div>
+              <div style="background:#f5efe2; color:#241c15; padding:10px; border-radius:4px; font-size:13px; line-height:1.6;">
+                ${previewPoem}
+              </div>
+              <div style="font-size:11.5px; color:var(--text-muted);">創作者：${escapeHtml(card.authors)}</div>
+              <div style="display:flex; gap:8px; margin-top:auto;">
+                <button class="btn-ghost" style="flex:1;" data-view-uid="${card.uid}">查看詩卡</button>
+                <button class="btn-ghost" style="color:#e08282;" data-del-uid="${card.uid}">刪除</button>
+              </div>
+            `;
+            item.querySelector(`[data-view-uid]`).onclick = () => {
+              state.character = CHARACTERS.find(c => c.id === card.charId) || CHARACTERS[0];
+              state.completedLines = card.lines;
+              document.getElementById("poem-title-input").value = card.title === "無題" ? "" : card.title;
+              renderPoetryCanvas(card);
+              switchView("view-card-gen");
+            };
+            item.querySelector(`[data-del-uid]`).onclick = () => {
+              const updated = getSavedCards().filter(s => s.uid !== card.uid);
+              setSavedCards(updated);
+              openCollectionView("collection");
+              showToast("已刪除該張收藏詩卡");
+            };
+            grid.appendChild(item);
+          });
+        }
+      }
+      switchView("view-collection");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==========================================
+    // 12. 頂部與導覽按鈕綁定
+    // ==========================================
+    document.getElementById("start-solo-btn").onclick = () => openSetup("solo");
+    document.getElementById("start-multi-btn").onclick = () => openSetup("multi");
+    document.getElementById("setup-back-btn").onclick = () => switchView("view-home");
+    document.getElementById("open-archive-btn").onclick = () => openCollectionView("archive");
+    document.getElementById("open-collection-btn").onclick = () => openCollectionView("collection");
+    document.getElementById("collection-back-btn").onclick = () => switchView("view-home");
+    document.getElementById("btn-back-escape").onclick = () => switchView("view-escape");
+
+    document.getElementById("brand-home-btn").onclick = () => confirmLeaveIfActive(() => switchView("view-home"));
+    document.getElementById("btn-nav-home").onclick = () => confirmLeaveIfActive(() => switchView("view-home"));
+    document.getElementById("btn-card-home").onclick = () => switchView("view-home");
+    document.getElementById("btn-restart-game").onclick = () => openSetup(state.mode);
+
+    document.getElementById("btn-sound").onclick = (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      e.target.textContent = state.soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+    };
+
+    document.getElementById("btn-motion").onclick = (e) => {
+      state.reduceMotion = !state.reduceMotion;
+      document.body.classList.toggle("reduce-motion", state.reduceMotion);
+      e.target.textContent = state.reduceMotion ? "✨ 動畫：精簡" : "✨ 動畫：開";
+    };
+
+    const showHelpModal = () => {
+      openModal(`
+        <h3 style="color:var(--text-gold); margin-bottom:10px; letter-spacing:2px;">📖 《字由》遊戲說明</h3>
+        <div style="font-size:13px; color:#d6c8b6; line-height:1.75; display:flex; flex-direction:column; gap:8px;">
+          <p><strong>1. 抽取情感囚徒卡：</strong>每局開始前，先從 10 位嘉義舊監獄情感囚徒中抽取一張角色卡，閱讀你的象徵罪名與靈魂情境。</p>
+          <p><strong>2. 組合現代詩句：</strong>點擊下方的木製文字牌與無限使用的基本字／標點，在編輯區拼湊詩句。每句詩至少需包含 <strong>1 個隨機抽取的木牌</strong>。</p>
+          <p><strong>3. 突破鐵欄杆：</strong>單人模式發放 30 張牌、完成 4 句詩；多人模式（2～4人同機輪流）每人每回合發放 15 張牌、共同完成 2 輪詩作。每完成一句即破壞一道欄杆。</p>
+          <p><strong>4. 輔助工具：</strong>可使用「文字特赦」自造最多 6 字的詞彙木牌，或用「偷天換字」替換 1～5 張不需要的隨機手牌。</p>
+        </div>
+        <button class="btn-primary" onclick="closeModal()" style="margin-top:16px; width:100%; padding:9px;">我知道了</button>
+      `);
+    };
+
+    document.getElementById("btn-help").onclick = showHelpModal;
+    document.getElementById("open-help-home-btn").onclick = showHelpModal;
+  </script>
+</body>
+</html>
